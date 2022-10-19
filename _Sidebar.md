@@ -1,2 +1,0 @@
-- [HugeGraph 发版流程](https://github.com/apache/incubator-hugegraph-toolchain/wiki/HugeGraph-Release-V1.0)
-- What Can I Do?
