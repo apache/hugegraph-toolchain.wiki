@@ -1,8 +1,6 @@
-> 现在我们专注于发布 Apache 社区的第一个版本(V1.0), 然后希望社区的小伙伴能一同参与进来携手共进, 发版的进度管理见 [project](https://github.com/orgs/apache/projects/115)
+> 现在我们专注于发布 Apache 社区的第一个版本(V1.0), 然后希望社区的小伙伴能一同参与进来携手共进
 
-
-
-现在主要是说清楚[HugeGraph 发版流程](https://github.com/apache/incubator-hugegraph-toolchain/wiki/HugeGraph-Release-V1.0), 以及参与进来的不同角色的同学能做的事, 分工一下
+现在主要是说清楚[HugeGraph 发版流程](https://github.com/apache/incubator-hugegraph-toolchain/wiki/HugeGraph-Release-V1.0), 以及参与进来的不同角色的同学能做的事, 分工一下 (发版进度管理见 [project](https://github.com/orgs/apache/projects/115))
 
 ## 0x00. 社区 Contributor
 
