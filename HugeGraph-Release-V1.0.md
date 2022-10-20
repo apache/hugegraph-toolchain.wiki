@@ -1,4 +1,3 @@
-
 > 当一个项目进入 Apache 基金会孵化后, 最重要的第一个事就是玩转起社区的流程, 其中发布新版本 (发版) 是其中的重中之重, 单独记录一下
 
 <!-- more -->
@@ -45,18 +44,23 @@ PS: 第一次发版由于涉及包名修改和不少配置初始化, 模块顺�
 假定你的 Mac/Win 环境已经有了 GPG 的基本环境, 命令行/ GPG Keychain 中生成好本地 pgp 公私钥(绑定好邮箱 + 上传服务器), 跟着 GUI 其实就能很简单的配置好了, 然后它会自动提示你上传到服务器并返回状态等. (命令行就参考下面的)
 
 ```bash
-# 0. 确认版本 > 2.x
+# 0. 自行安装 gpg 后,确认版本 > 2.x
 gpg --version
 
 # 1. 生成一对新密钥
 gpg --full-gen-key # 然后根据提示选择即可 (GUI 下更直观)
-# 根据 apache 官方建议, 加密强度选择 RSA-4096
+# 根据 apache 官方建议, 加密强度选择 RSA-4096 (私钥密码可选, 非必要)
+
+# 1.2 查看你的 keyID + 完整指纹
+gpg  --keyid-format SHORT --list-keys # 8位的是 keyID
 
 # 2. 查看 key 的 ID, 然后发送给公开服务器 (参考上文即可. 不再列出)
+gpg --keyserver keyserver.ubuntu.com --send-key keyID # GUI 中一键上传
+
 ls ~/.gnupg # 最后确认本地 gpg 文件夹内配置文件完整
 ```
 
-然后我是没有单独给私钥添加密码 `passphrase`, 避免后续二次加密麻烦 (看个人喜好), 其他没啥了
+然后我是没有单独给私钥添加(密码) `passphrase`, 避免后续二次加密麻烦 (看个人喜好), 其他没啥
 
 #### 2. 上传到 Apache 服务器
 
@@ -75,14 +79,36 @@ ls ~/.gnupg # 最后确认本地 gpg 文件夹内配置文件完整
 这一步如果不是主**打包**的同学可以先跳过简化流程, 它的目的就是把上面每个人生成的 gpg 公钥按项目为单位归到一起, 这样就验证签名的时候就会方便许多, 然后发版/打包的同学需要添加 "dev + release" 两个 svn 分支, 相关命令如下:
 
 ```bash
-# 待补充
+# 0. mac 可 brew 安装 svn (其他官网下载), 如果 brew 国内源报错临时取消一下即可
+export HOMEBREW_BOTTLE_DOMAIN=''
+# 提前创建如下的文件目录
+hugegraph_svn
+    ├── dev      # 候选/暂存版本 (源码/二进制包等原始文件)
+    └── release  # 最终版本 (投票通过后的 RC 版本，会移动到此处)
+
+
+# 1.1 (在dev文件夹内) 拉取新的仓库, 第一次发版请先确保仓库存在
+svn co https://dist.apache.org/repos/dist/dev/incubator/hugegraph && cd hugegraph
+# 1.2 (在 release 文件夹内) 其他步骤完全一致
+svn co https://dist.apache.org/repos/dist/release/incubator/hugegraph && cd hugegraph
+
+# 2. 追加你个人的公钥到 KEYS 文件中, 下面是例子
+(gpg --list-sigs xxx@apache.org && gpg --export --armor xxx@apache.org) >> KEYS
+# 2.0 (仅首次提交需要)
+svn add KEYS
+# 2.1 检查一下是否正确, 再上传 (首次会交互的输入user信息)
+svn ci -m "add gpg public key for xxx" # xxx 对应你的 ApacheId
+
+# https://dist.apache.org/repos/dist/dev/incubator/hugegraph/KEYS # 上传完后查看一下远端
 ```
 
-#### 3. 提交 JIRA 工单配置 Nexus
+#### 3. 提交 JIRA 工单配置 Maven/SVN 权限
 
 *这个已经完成, 无需再管, 其他同学可以跳过*
 
-这个按照官方文档指示, 我们也需要提交一个工单申请 maven 的权限, Project 选择 `Incubator`, 然后描述里主要就填写前三个参数,  SVN 地址可以直接换成 Github 地址, 第四个 `TLP project` 没太理解, 看了下似乎暂不用管 (搜索了关键词看了下其他项目提交的工单, 基本如此) [我们的工单见[INFRA-23771](https://issues.apache.org/jira/browse/INFRA-23771)]
+这个按照官方文档指示, 我们也需要提交一个工单申请 maven(nexus) 的权限, 这样之后项目需要被用户公开访问的 jar 包才能正常获取, 另外就是 SVN 仓库默认似乎也是不存在的, 也需要申请一下地址(建议一起申请下)
+
+Project 选择 `Incubator`, 然后描述里主要就填写前三个参数,  SVN 地址可以直接换成 Github 地址, 第四个 `TLP project` 没太理解, 看了下似乎暂不用管 (搜索了关键词看了下其他项目提交的工单, 基本如此) [我们的 maven 工单见[INFRA-23771](https://issues.apache.org/jira/browse/INFRA-23771), SVN 工单见 [INFRA-23796](https://issues.apache.org/jira/browse/INFRA-23796)]
 
 
 
@@ -144,7 +170,7 @@ Password: # 这里填写你要加密的明文
   </profiles>
 ```
 
-#### 2. 配置项目的 pom.xml
+#### 2.1 配置项目的 pom.xml (仅首次发版需要)
 
 首先设置/修改 `parent` 字段, hugegraph 原有配置的是 `org.sonatype.oss`, 参考官方文档改为 (注意版本应选用官方最新值 - 2022.10)
 
@@ -158,7 +184,28 @@ Password: # 这里填写你要加密的明文
 
 然后官方告诉你继承它的作用是帮你默认配置了发布地址, 所以如果原 pom 里有 `distributionManagement` 配置项, 则需要移除, 这里 `hugegraph-commons` 没有, 但是有一个`scm`的配置, 不清楚是否需要移除 (暂时没动)
 
-#### 3. 测试配置
+#### 2.2 通用 pom 修改
+
+(非首次)平常发版主要是要修改项目的**版本号**, 一般建议单独拉一个专门的 `branch/tag` 标识发版, 例如`release-1.0.0` 分支 (打上 `1.0.0` 的 tag)
+
+然后若是不同模块如果有多个版本号的就比较麻烦, 建议统一为一个这样子目录就可直接继承父的, 避免忘记修改的事情, 建议使用 mvn 插件修改:
+
+```bash
+# 0. git 先从 master 切到一个新的发版分支, 然后后序操作都在发版分支进行. 最后也方便归档保存
+
+# 1. 修改版本号
+mvn versions:set -DnewVersion=1.0.0
+
+# 2. (推荐) RAT License 检查
+mvn apache-rat:check # 它会在每个模块下生成一个检查文本报告, 有问题需要立刻处理
+find ./ -name rat.txt -print0 | xargs -0 -I file cat file > merged-rat # 然后检查这个 merged-rat 文件
+
+# 查看: Binaries, Archives, Unknown License 三项是否为 0, 二进制非 0 需要确认二进制文件是否有单独 license 说明和记录(见后)
+
+mvn apache-rat:help -Ddetail=true # 可以查看详细参数, 设置一些排除文件等
+```
+
+#### 3. 编译测试
 
 上面的流程走完, 就完成了一个新项目的配置了, 倒并不多, 然后测试一下签名是否可行✅
 
@@ -172,12 +219,7 @@ mvn clean install -Papache-release -DskipTests
 # 如果 doc 插件有报错, 也可先跳过不阻塞
 mvn clean install -Papache-release -DskipTests -Dmaven.javadoc.skip=true
 
-# (推荐) RAT License 检查
-mvn apache-rat:check
-
-mvn apache-rat:help -Ddetail=true # 可以查看详细参数, 设置一些排除文件等
-
-# 2. 尝试推送到 apache (正式操作应该单独切换一个 x.x-release 分支更规范)
+# 2. 尝试推送到 apache (请确保当前在 release-xx 分支)
 mvn clean deploy -Papache-release -DskipTests -Dmaven.javadoc.skip=true
 ```
 
@@ -205,13 +247,33 @@ A: 首先如果是出现 `401: Unauthorized`  多半是你 `settings.xml` 的配
 
 **PS:** 当然还有一个更临时的做法, 就是直接从 stage 仓库中下载 jar 包然后本地手动加载 (仅供参考)
 
-#### 5. 使用 maven-release 插件 (TODO)
+#### 5. 使用 maven-release 打包 (TODO)
 
 因为发版相关的命名/规范等有一系列要求, 我们简单起见可使用标准的 release 插件, 通过执行 maven 命令来打出标准发版包, 这里细节待定
 
-## 0x03. 配置  SVN
 
-> 无关乎你项目是否使用 svn 托管, 而是 apache 官方使用它维护/保存发布内容, 所以需要下载配置, 这里同样仅需要**发版 svn** 的同学需要配置, 其他同学可以跳过
+
+#### 6. 文件签名
+
+在打包完成后, 我们要对 "源码 + 二进制" 包的所有文件都进行挨个签名, 并且计算出它们的 `sha512` 摘要确保文件一致性, 这里使用脚本:
+
+```bash
+# 1. 签名
+for i in *.tar.gz; do echo $i; gpg --armor --output $i.asc --detach-sig $i ; done
+
+# 2. 生成校验文件
+for i in *.tar.gz; do echo $i; sha512sum  $i > $i.sha512 ; done # 计算SHA512
+
+# 3. 正确性检查
+# 3.1 检查签名正确性 (需要出现 "Good signature" 关键字)
+for i in *.tar.gz; do echo $i; gpg --verify $i.asc $i ; done 
+# 3.2 检查 hash
+for i in *.tar.gz; do echo $i; sha512sum --check  $i.sha512; done
+```
+
+## 0x03. 发布文件到  SVN
+
+> 再次说明, 这里无关乎原项目是否使用 svn 托管, 而是 apache 官方使用它维护/保存发布内容, 所以需要下载配置 (仅需要**发版 svn** 的同学需要看, 其他同学可跳过)
 
 假设你本地已经配置好了 svn 环境后, 需要做以下的事项推送本地包到 apache 仓库里 (svn 本身设计你无需多了解)
 
@@ -251,7 +313,7 @@ A: 首先如果是出现 `401: Unauthorized`  多半是你 `settings.xml` 的配
 
 #### 1. 检查 hash 值
 
-首先需要检查 `source + binary` 包的文件完整性, 通过 `shasum` 进行校验, 确保和发布到 apache/github 上的 hash 值一致 (一般是 sha512)
+首先需要检查 `source + binary` 包的文件完整性, 通过 `shasum` 进行校验, 确保和发布到 apache/github 上的 hash 值一致 (一般是 sha512), 这里同0x02的最后一步检验.
 
 #### 2. 检查 GPG 签名
 
