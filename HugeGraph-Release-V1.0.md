@@ -191,10 +191,8 @@ Password: # 这里填写你要加密的明文
 然后若是不同模块如果有多个版本号的就比较麻烦, 建议统一为一个这样子目录就可直接继承父的, 避免忘记修改的事情, 建议使用 mvn 插件修改:
 
 ```bash
-# 0. git 先从 master 切到一个新的发版分支, 然后后序操作都在发版分支进行. 最后也方便归档保存
-
-# 1. 修改版本号
-mvn versions:set -DnewVersion=1.0.0
+# 1. 统一修改版本号 (另建议人工检查 XXVersion 类的版本号)
+mvn versions:set -DnewVersion=1.0.0 # 请特别注意, 如果子模块使用变量直接继承父版本的, 请勿手动改回
 
 # 2. (推荐) RAT License 检查
 mvn apache-rat:check # 它会在每个模块下生成一个检查文本报告, 有问题需要立刻处理
@@ -203,7 +201,18 @@ find ./ -name rat.txt -print0 | xargs -0 -I file cat file > merged-rat # 然后�
 # 查看: Binaries, Archives, Unknown License 三项是否为 0, 二进制非 0 需要确认二进制文件是否有单独 license 说明和记录(见后)
 
 mvn apache-rat:help -Ddetail=true # 可以查看详细参数, 设置一些排除文件等
+
+# 3. 完成发版代码准备后, 从 master 切到一个新的发版分支, 然后后序操作都在发版分支进行. 最后也方便归档保存
+git checkout -b release-1.0.0
+
+# 4. 创建 github 的 pre-release, 让用户提前感知 (推荐, 需仓库写权限)
 ```
+
+##### 如何处理二进制文件 (重要)
+
+如果上面 rat 插件扫描的二进制/打包文件非0, 请务必确认 `LICENSE` 和 `NOTICE` 文件中是否标注, 没有需提交 PR 补充说明. 举个例子, 可以参考此 PR
+
+*TODO* 
 
 #### 3. 编译测试
 
