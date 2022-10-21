@@ -15,19 +15,13 @@
      1. 属于 Apache 2.0 协议的
      2. 不属于 Apache 2.0 协议 (尤其是类 GPL 协议)
 
-2. 提交 PR 修改项目包名, 所有都需改为 `org.apache.xxx`, 目前 commons 仓库已经修改完成 (可参考对应的 [PR](https://github.com/apache/incubator-hugegraph-commons/pull/104)), 最好是一个人负责一个大仓库的改名, 模块很多比较复杂的可以按模块分**多个** PR提交即可, 目前还有 3 个仓库需要:
-
-   - [toolchain](https://github.com/apache/incubator-hugegraph-toolchain)
-
-   - [server](https://github.com/apache/incubator-hugegraph)
-
-   - [computer](https://github.com/apache/incubator-hugegraph-computer)
+2. 提交 PR 修改项目包名, 所有都需改为 `org.apache.xxx`, 目前 commons 仓库已经修改完成 (可参考对应的 [PR](https://github.com/apache/incubator-hugegraph-commons/pull/104)), 最好是一个人负责一个大仓库的改名, 模块很多比较复杂的可以按模块分**多个** PR提交即可, 目前还有 3 个仓库需要:[toolchain](https://github.com/apache/incubator-hugegraph-toolchain), [server](https://github.com/apache/incubator-hugegraph), [computer](https://github.com/apache/incubator-hugegraph-computer)
 
    **特别注意:** 由于是**第一次**修改包名, 会导致原有未合入的 PR代码和改名后产生不一致, 所以需等现有 PR 合入后再开始 (以免产生大量二次修改)
 
 3. 修复安全问题 + 旧代码的简单优化 (Clean Code)
 
-   - 例如安全扫描插件发现的每个项目的 `CVE-XX` 安全隐患, 可以尝试根据提示提交 PR 修复 (可参考)
+   - 扫出的每个项目的明显 `CVE-XX` 安全隐患, 可以尝试根据提示提交 PR 修复 (可参考每个仓库的 [code-scanning](https://github.com/apache/incubator-hugegraph-toolchain/security/code-scanning) + Maven 安全检查插件)
    - 旧代码中存在拼写错误, 多少空格/缺少括号等问题
    - 旧代码中可以通过 IDEA 明显优化的地方 (可参考 [PR](https://github.com/apache/incubator-hugegraph-commons/pull/110/files))
    - 修正包名更换 (因为 `com.xx` –> `org.apache`) 后没有统一的排版, 比如两个`org.xx`没有合并
