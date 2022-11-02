@@ -184,14 +184,29 @@ Password: # 这里填写你要加密的明文
 
 然后官方告诉你继承它的作用是帮你默认配置了发布地址, 所以如果原 pom 里有 `distributionManagement` 配置项, 则需要移除, 这里 `hugegraph-commons` 没有, 但是有一个`scm`的配置, 不清楚是否需要移除 (暂时没动)
 
-#### 2.2 通用 pom 修改
+#### 2.2 新增 release 分支发版
 
-(非首次)平常发版主要是要修改项目的**版本号**, 一般建议单独拉一个专门的 `branch/tag` 标识发版, 例如`release-1.0.0` 分支 (打上 `1.0.0` 的 tag)
-
-然后若是不同模块如果有多个版本号的就比较麻烦, 建议统一为一个这样子目录就可直接继承父的, 避免忘记修改的事情, 建议使用 mvn 插件修改:
+为了规范和方便后序打 tag, 我们在代码 PR 都合并完成后, 应该基于 master 分支 checkout 一个 `release-1.0.0` 这样的分支
 
 ```bash
-# 1. 统一修改版本号 (另建议人工检查 XXVersion 类的版本号)
+# 0. 完成发版代码准备后, 从 master 切到一个新的发版分支, 然后后序操作都在发版分支进行. 最后也方便归档保存
+git checkout -b release-1.0.0 # tag 可以在 github 上打
+```
+
+在上面进行发版和相关操作. 后面的 pom 修改/版本检查可以都放这个分支操作, 最后合入到 master 中.
+
+<img src="http://img.tingtattoo.cn/mac/image-20221102164340406.png" alt="image-20221102164340406" style="zoom:50%;" />
+
+发布后确认是 `pre-release` 状态, 进入下一步修改版本等操作.
+
+
+
+#### 2.3 通用 pom 修改
+
+(非首次)平常发版主要是要修改项目的**版本号**, 若是不同模块如果有多个版本号的就比较麻烦, 建议统一为一个这样子目录就可直接继承父的, 避免忘记修改的事情, 建议使用 mvn 插件修改:
+
+```bash
+# 1. (当前在 release-1.0.0 分支) 统一修改版本号 (另建议人工检查 XXVersion 类的版本号)
 mvn versions:set -DnewVersion=1.0.0 # 请特别注意, 如果子模块使用变量直接继承父版本的, 请勿手动改回
 
 # 2. (推荐) RAT License 检查
@@ -201,11 +216,6 @@ find ./ -name rat.txt -print0 | xargs -0 -I file cat file > merged-rat # 然后�
 # 查看: Binaries, Archives, Unknown License 三项是否为 0, 二进制非 0 需要确认二进制文件是否有单独 license 说明和记录(见后)
 
 mvn apache-rat:help -Ddetail=true # 可以查看详细参数, 设置一些排除文件等
-
-# 3. 完成发版代码准备后, 从 master 切到一个新的发版分支, 然后后序操作都在发版分支进行. 最后也方便归档保存
-git checkout -b release-1.0.0
-
-# 4. 创建 github 的 pre-release, 让用户提前感知 (推荐, 需仓库写权限)
 ```
 
 ##### 如何处理二进制文件 (重要)
