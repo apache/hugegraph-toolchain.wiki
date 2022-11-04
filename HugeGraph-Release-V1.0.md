@@ -254,7 +254,7 @@ A: 首先如果是出现 `401: Unauthorized`  多半是你 `settings.xml` 的配
 
 #### 4.1 处理 Staging 状态
 
-如果上面的 `deploy` 成功了, 其实你本地的一系列 jar 包就已经上传到了 apache 的 maven 仓库, 但它只是一个 `staging` (暂存)状态, 我们用 ApacheID 登录 [staging repository](https://repository.apache.org/#stagingRepositories) 页面, 可以在这看到刚上传的仓库 然后这里之后我们要点击 `close` 让它确认
+如果上面的 `deploy` 成功了, 其实你本地的一系列 jar 包就已经上传到了 apache 的 maven 仓库, 但它只是一个 `staging` (暂存)状态, 我们用 ApacheID 登录 [staging repository](https://repository.apache.org/#stagingRepositories) 页面, 可以在这看到刚上传的仓库 然后这里之后我们要点击 `close` 让它确认**发布**才能被之后公网访问 (见4.2)
 
 ![image-20221013174336677](http://img.tingtattoo.cn/mac/image-20221013174336677.png)
 
@@ -263,6 +263,31 @@ A: 首先如果是出现 `401: Unauthorized`  多半是你 `settings.xml` 的配
 #### 4.2 使用临时的包
 
 初次发版的时候有依赖关系, 然后涉及改名等问题, 所以需要用到临时的 maven 仓库包, 这个时候需要单独配置一下 maven 配置就可访问到了
+
+```xml
+<!-- 本地的 settings.xml -->
+<profiles>
+  <profile>
+    <id>staged-releases</id>
+    <repositories>
+      <repository>
+        <id>staged-releases</id>
+        <url>https://repository.apache.org/content/groups/staging/</url>
+      </repository>
+    </repositories>
+    <pluginRepositories>
+      <pluginRepository>
+        <id>staged-releases</id>
+        <url>https://repository.apache.org/content/groups/staging/</url>
+      </pluginRepository>
+    </pluginRepositories>
+  </profile>
+</profiles>
+```
+
+然后确认你的 idea 编译时使用了启用这个配置, 如果还是访问不到, 试着在项目的根下执行一下 `mvn verify -Pstaged-releases` 看是否能拉取到.
+
+另外有个问题就是如果 Gtihub 的 Action/CI 中如果想要拉取这些临时 jar 包, 那就也需要携带一下这个仓库配置, 
 
 **PS:** 当然还有一个更临时的做法, 就是直接从 stage 仓库中下载 jar 包然后本地手动加载 (仅供参考)
 
