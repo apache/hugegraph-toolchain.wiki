@@ -1,3 +1,4 @@
+
 > 当一个项目进入 Apache 基金会孵化后, 最重要的第一个事就是玩转起社区的流程, 其中发布新版本 (发版) 是其中的重中之重, 单独记录一下
 
 <!-- more -->
@@ -297,7 +298,27 @@ A: 首先如果是出现 `401: Unauthorized`  多半是你 `settings.xml` 的配
 
 
 
-#### 6. 文件签名
+#### 6. 更新第三方依赖与 license
+
+> **注**：新增依赖的 license 不能是 [ASF第三方许可证策](https://apache.org/legal/resolved.html) 中 CATEGORY X 列出的 license 类型。
+
+然后如果在新的 PR 或者现有仓库中存在一些外部依赖, 需要遵循下面的流程进行操作: (以 `hugegraph-toolchain` 仓库为例, 其他可以参考)
+
+1. 在 `hugegraph-dist/scripts/dependency/known-dependencies.txt` 中添加你所需要的 jar 名称+版本。
+2. 在 `hugegraph-dist/release-docs/licenses/`目录下添加新增依赖的 LICENSE 文件。
+3. 在 `hugegraph-dist/release-docs/LICENSE`文件中追加新增依赖的 license 信息。
+4. 在 `hugegraph-dist/release-docs/NOTICE`文件中追加新增依赖的 notice 信息。（没有NOTICE 则跳过该步骤）
+其中`LICENSE`和`NOTICE` 信息可以在依赖对应的代码仓库中找到。另外新增依赖所关联的依赖也需要添加LICENSE，运行 `hugegraph-dist/scripts/dependency/regenerate_known_dependencies.sh` 可以生成项目全量最新依赖列表。
+
+比如在源码中引入了第三方文件 `ant-1.9.1.jar`
+- 项目源码位于：https://github.com/apache/ant/tree/rel/1.9.1
+- LICENSE 文件：https://github.com/apache/ant/blob/rel/1.9.1/LICENSE
+- NOTICE 文件：https://github.com/apache/ant/blob/rel/1.9.1/NOTICE
+`ant-1.9.1.jar` 的 license 信息需要在 LICENSE 文件中指定，notice 信息需要在NOTICE文件中指定。 ant-1.9.1.jar 对应的详细 LICENSE 文件需要复制到 licenses/ 目录下
+
+另外如果是 PR 中的 CI 检查报错, 除了引入新包外, 也可能是你改变了依赖的版本/排除依赖的情况, 可以对照报错的信息和`known-dependencies.txt`进行确认调整.
+
+#### 7. 文件签名
 
 在打包完成后, 我们要对 "源码 + 二进制" 包的所有文件都进行挨个签名, 并且计算出它们的 `sha512` 摘要确保文件一致性, 这里使用脚本:
 
