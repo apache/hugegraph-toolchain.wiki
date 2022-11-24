@@ -261,7 +261,9 @@ A: 首先如果是出现 `401: Unauthorized`  多半是你 `settings.xml` 的配
 
 ![image-20221013174336677](http://img.tingtattoo.cn/mac/image-20221013174336677.png)
 
-很容易费解的是为啥会是关闭的选项, 而不是"确认"之类的, 这里需要单独解释下 Nexus 上[发布](https://help.sonatype.com/repomanager2/staging-releases/managing-staging-repositories)的核心流程图 (包括后面的Promote/Release/Drop含义)
+另外需要注意, 如果你发布多个`staging`版本, 确认新版发布无误后需要`drop`掉之前的发版才会让新版生效, 否则不会默认覆盖
+
+很容易误解的是为啥会是关闭的选项, 而不是"确认"之类的, 这里需要单独解释下 Nexus 上[发布](https://help.sonatype.com/repomanager2/staging-releases/managing-staging-repositories)的核心流程图 (包括后面的Promote/Release/Drop含义)
 
 #### 4.2 使用临时的包
 
