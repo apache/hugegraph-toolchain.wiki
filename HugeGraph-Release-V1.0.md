@@ -98,7 +98,7 @@ svn co https://dist.apache.org/repos/dist/release/incubator/hugegraph && cd huge
 # 2. 追加你个人的公钥到 KEYS 文件中, 下面是例子
 (gpg --list-sigs xxx@apache.org && gpg --export --armor xxx@apache.org) >> KEYS
 # 2.0 (仅项目初始化时需要执行，后面的Committer不需要再执行)
-# svn add KEYS
+svn add KEYS
 # 2.1 检查一下是否正确, 再上传 (首次会交互的输入user信息)
 svn ci -m "add gpg public key for xxx" # xxx 对应你的 ApacheId
 
