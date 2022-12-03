@@ -324,13 +324,15 @@ A: 首先如果是出现 `401: Unauthorized`  多半是你 `settings.xml` 的配
 
 #### 7. 文件签名
 
-在打包完成后, 我们要对 "源码 + 二进制" 包的所有文件都进行挨个签名, 并且计算出它们的 `sha512` 摘要确保文件一致性, 这里使用脚本:
+在打包完成后, 我们要对 "源码 + 二进制" 包的所有文件都进行挨个签名, 并且计算出它们的 `sha512` 摘要确保文件一致性, 这里使用脚本: (Linux 环境)
 
 ```bash
 # 1. 签名
+# windows 可以单独计算签名, 或是使用 git-bash 环境或更推荐 WSL2 等类 linux 环境
 for i in *.tar.gz; do echo $i; gpg --armor --output $i.asc --detach-sig $i ; done
 
 # 2. 生成校验文件
+# macOS 请替换为 shasum
 for i in *.tar.gz; do echo $i; sha512sum  $i > $i.sha512 ; done # 计算SHA512
 
 # 3. 正确性检查
