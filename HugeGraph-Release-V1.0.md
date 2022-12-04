@@ -3,8 +3,6 @@
 
 <!-- more -->
 
-
-
 ## 0x00. 前言
 
 虽然 apache 社区提供了一系列的文档, 但是由于过于繁多, 缺乏简要的提炼, 所以大家可能看一会就会有点晕头转向, 导致参与/执行效率很低, 后面核心参考官方文档 + 已有的开源项目实践, 尽可能以**通俗易懂**的方式把流程理顺, 也供需要的同学参考 (欢迎交流)
@@ -102,7 +100,8 @@ svn add KEYS
 # 2.1 检查一下是否正确, 再上传 (首次会交互的输入user信息)
 svn ci -m "add gpg public key for xxx" # xxx 对应你的 ApacheId
 
-# https://dist.apache.org/repos/dist/dev/incubator/hugegraph/KEYS # 上传完后查看一下远端
+# 上传完后查看一下远端文件
+# curl https://dist.apache.org/repos/dist/dev/incubator/hugegraph/KEYS 
 ```
 
 #### 3. 提交 JIRA 工单配置 Maven/SVN 权限
@@ -112,8 +111,6 @@ svn ci -m "add gpg public key for xxx" # xxx 对应你的 ApacheId
 这个按照官方文档指示, 我们也需要提交一个工单申请 maven(nexus) 的权限, 这样之后项目需要被用户公开访问的 jar 包才能正常获取, 另外就是 SVN 仓库默认似乎也是不存在的, 也需要申请一下地址(建议一起申请下)
 
 Project 选择 `Incubator`, 然后描述里主要就填写前三个参数,  SVN 地址可以直接换成 Github 地址, 第四个 `TLP project` 没太理解, 看了下似乎暂不用管 (搜索了关键词看了下其他项目提交的工单, 基本如此) [我们的 maven 工单见[INFRA-23771](https://issues.apache.org/jira/browse/INFRA-23771), SVN 工单见 [INFRA-23796](https://issues.apache.org/jira/browse/INFRA-23796)]
-
-
 
 ## 0x02. 配置 Maven 
 
@@ -200,7 +197,7 @@ git checkout -b release-1.0.0 # tag 可以在 github 上打
 
 <img src="http://img.tingtattoo.cn/mac/image-20221102164340406.png" alt="image-20221102164340406" style="zoom:50%;" />
 
-发布后确认是 `pre-release` 状态, 进入下一步修改版本等操作.
+发布后确认是 `pre-release` 状态, 进入下一步修改版本等操作.
 
 
 
@@ -292,15 +289,13 @@ A: 首先如果是出现 `401: Unauthorized`  多半是你 `settings.xml` 的配
 
 然后确认你的 idea 编译时使用了启用这个配置, 如果还是访问不到, 试着在项目的根下执行一下 `mvn verify -Pstaged-releases` 看是否能拉取到.
 
-另外有个问题就是如果 Gtihub 的 Action/CI 中如果想要拉取这些临时 jar 包, 那就也需要携带一下这个仓库配置, 最简单的办法是在项目的 `pom.xml` 文件中加入这个配置 (可参考 toolchain 的 pom 底), 但生产环境不太建议这样做, 会影响所有用户的拉取优先级.
+另外有个问题就是如果 Gtihub 的 Action/CI 中如果想要拉取这些临时 jar 包, 那就也需要携带一下这个仓库配置, 最简单的办法是在项目的 `pom.xml` 文件中加入这个配置 (可参考 toolchain 的 pom 底), 但生产环境不太建议这样做, 会影响所有用户的拉取优先级.
 
 **PS:** 当然还有一个更临时的做法, 就是直接从 stage 仓库中下载 jar 包然后本地手动加载 (仅供参考)
 
 #### 5. 使用 maven-release 打包 (TODO)
 
-因为发版相关的命名/规范等有一系列要求, 我们简单起见可使用标准的 release 插件, 通过执行 maven 命令来打出标准发版包, 这里细节待定
-
-
+因为发版相关的命名/规范等有一系列要求, 我们简单起见可使用标准的 release 插件, 通过执行 maven 命令来打出标准发版包, 这里暂时不用使用非 apache 官方的插件打包, 可跳过此步.
 
 #### 6. 更新第三方依赖与 license
 
@@ -324,7 +319,7 @@ A: 首先如果是出现 `401: Unauthorized`  多半是你 `settings.xml` 的配
 
 #### 7. 文件签名
 
-在打包完成后, 我们要对 "源码 + 二进制" 包的所有文件都进行挨个签名, 并且计算出它们的 `sha512` 摘要确保文件一致性, 这里使用脚本: (Linux 环境)
+在打包完成后, 我们要对 "源码 + 二进制" 包的所有文件都进行挨个签名, 并且计算出它们的 `sha512` 摘要确保文件一致性, 这里使用脚本: (Unix 环境), 完整的打包自动打包 + 签名 + 验证脚本可参考项目中的 `apache-release.sh` 脚本 (第一次请务必手动执行) 以免出现问题
 
 ```bash
 # 1. 签名
@@ -332,51 +327,40 @@ A: 首先如果是出现 `401: Unauthorized`  多半是你 `settings.xml` 的配
 for i in *.tar.gz; do echo $i; gpg --armor --output $i.asc --detach-sig $i ; done
 
 # 2. 生成校验文件
-# macOS 请替换为 shasum
-for i in *.tar.gz; do echo $i; sha512sum  $i > $i.sha512 ; done # 计算SHA512
+for i in *.tar.gz; do echo $i; shasum -a 512 $i > $i.sha512 ; done # 计算SHA512
 
 # 3. 正确性检查
 # 3.1 检查签名正确性 (需要出现 "Good signature" 关键字)
-for i in *.tar.gz; do echo $i; gpg --verify $i.asc $i ; done 
+for i in *.tar.gz; do echo $i; gpg --verify $i.asc $i ; done
 # 3.2 检查 hash
-for i in *.tar.gz; do echo $i; sha512sum --check  $i.sha512; done
+for i in *.tar.gz; do echo $i; shasum -a 512 --check  $i.sha512; done
 ```
 
 ## 0x03. 发布文件到  SVN
 
 > 再次说明, 这里无关乎原项目是否使用 svn 托管, 而是 apache 官方使用它维护/保存发布内容, 所以需要下载配置 (仅需要**发版 svn** 的同学需要看, 其他同学可跳过)
 
-假设你本地已经配置好了 svn 环境后, 需要做以下的事项推送本地包到 apache 仓库里 (svn 本身设计你无需多了解)
+假设你本地已经配置好了 svn 环境后, 需要做以下的事项推送本地包到 apache 仓库里 (svn 本身设计你无需多了解), 完整的脚本同样可以参考项目内的 `apache-release.sh` 脚本的 step4 部分:
 
 1. svn 切换到本地已有目录
 
 2. 建立新的发版目录
 
-3. 添加公钥(PK)到 `KEYS` 文件, 然后提交到 svn 仓库 (KEYS 文件用于验证阶段)
+3. 复制 source 相关的包到 svn 本地仓库
 
-4. 复制 source 相关的包到 svn 本地仓库
+6. (可选) 如果有 binary release 可同时上传
 
-5. 生成 sha512 的签名文件
-
-   ```bash
-   # 1. 源码包用 zip 文件一般
-   shasum -a 512 xxx-source.zip >> xxx-source.zip.sha512
-   
-   # 2. 二进制包用 tar 或 zip 都可, 注意需要单独加 -b 参数标识二进制
-   shasum -a -b 512 xxx-bin.zip >> xxx-bin.zip.sha512
-   ```
-
-6. (可选) 如果有 binary release 同时发布, 需单独重复 4 ~ 5点的步骤
-
-7. 最后, 提交到 apache 远端 svn 仓库
+7. 最后, 提交到 apache 远端 svn 仓库 (**注**: commit 和 push 在 svn 里是一步)
 
    ```bash
+   # 核心就是拉取 svn 文件夹, 加入新的版本和你要上传的文件, 然后提交到一个版本/分支, 就可以了 (类似 git)
+   svn add "${release_version}"
    svn status
    # 携带提交日志, 例如
-   svn commit -m 'prepare for hugegraph V1.0 release'
+   svn commit -m 'add source & binary files for hugegraph-xxx 1.0.0'
    ```
 
-然后, 等待远端仓库可以正常访问, 我们的打包/发布流程**核心**就走完了, 接下来进入下一个大家一起验证的阶段
+然后, 去 SVN 远端仓库检查目录存在, **校验文件**存在且内容正常(直接点击即可访问[例如](https://dist.apache.org/repos/dist/dev/incubator/hugegraph/1.0.0/apache-hugegraph-commons-1.0.0-incubating-src.tar.gz.sha512)), 我们的打包/发布流程**核心**就走完了, 接下来进入下一个大家一起验证 + 投票的阶段
 
 ## 0x04. 验证阶段
 
@@ -397,7 +381,7 @@ gpg --import PK
 # 1.2 等待响应后输入 trust 表示信任 tom 的公钥 (其他人名类似)
 gpg -edit-key tom 
 
-# 2. 检查签名
+# 2. 检查签名 (可用 0x03 章节的第七步的 for 循环脚本批量遍历)
 gpg --verify xx.asc xxx-source.tar.gz
 gpg --verify xx.asc xxx-binary.tar.gz
 ```
@@ -462,8 +446,6 @@ TODO: 篇幅原因, 邮件模板后续补上, 暂参考社区即可
 7. (可选) 合并 `${release-version}-release` 分支到主干分支, 然后删除相应的 release 分支( `git push origin --delete 2.7.0-release`)
 8. 发邮件到 `dev@hugegraph.apache.org` 和 `general@incubator.apache.org` 告知正式 release (邮件模版参考社区, 待补)
 9. 最后把 maven 仓库里处于 `staging` 状态的包点击 `release` 转换为正式发布 (此时任何人都可以直接下载访问)
-
-
 
 
 
