@@ -317,7 +317,16 @@ A: 首先如果是出现 `401: Unauthorized`  多半是你 `settings.xml` 的配
 
 另外如果是 PR 中的 CI 检查报错, 除了引入新包外, 也可能是你改变了依赖的版本/排除依赖的情况, 可以对照报错的信息和`known-dependencies.txt`进行确认调整.
 
-#### 7. 文件签名
+#### 7. 打源文件包 (source)
+
+apache 要求必须提供的只有源码包, 所以这部分是最关键的, 但是之前项目只配置了二进制打包, 那分两个情况来说:
+1. 检查当前项目 `maven-assembly-plugin` 中是否同时设置了"src + bin" 两种包的规范
+  - 都设置了, 最简单, 把两个包拷贝到单独的文件夹内后续签名即可
+  - 没设置 source, 那考虑使用 `git archive` 命令来进行源码打包, 可参考 `apache-release.sh` 脚本
+
+如果项目不需要打二进制包, 则可考虑直接使用`git archive`方式进行打源码包即可.
+
+#### 8. 文件签名
 
 在打包完成后, 我们要对 "源码 + 二进制" 包的所有文件都进行挨个签名, 并且计算出它们的 `sha512` 摘要确保文件一致性, 这里使用脚本: (Unix 环境), 完整的打包自动打包 + 签名 + 验证脚本可参考项目中的 `apache-release.sh` 脚本 (第一次请务必手动执行) 以免出现问题
 
@@ -381,7 +390,7 @@ gpg --import PK
 # 1.2 等待响应后输入 trust 表示信任 tom 的公钥 (其他人名类似)
 gpg -edit-key tom 
 
-# 2. 检查签名 (可用 0x03 章节的第七步的 for 循环脚本批量遍历)
+# 2. 检查签名 (可用 0x03 章节的第 ⑧ 步的 for 循环脚本批量遍历)
 gpg --verify xx.asc xxx-source.tar.gz
 gpg --verify xx.asc xxx-binary.tar.gz
 ```
