@@ -164,6 +164,7 @@ Password: # 这里填写你要加密的明文
       <properties>
         <gpg.useagent>false</gpg.useagent>
         <gpg.passphrase><!-- GPG password (Optional) --></gpg.passphrase>
+        <gpg.keyname><!-- If you have many GPG key, default key is the first key,  you can add this config to assign spec key for your maven gpg plugin (Optional) --></gpg.keyname>
         <test>false</test>
       </properties>
     </profile>
@@ -235,8 +236,16 @@ mvn clean install -Papache-release
 # 如果测试长, 可先选择跳过
 mvn clean install -Papache-release -DskipTests
 
-# 如果 doc 插件有报错, 也可先跳过不阻塞
+# 如果 doc 插件有报错, 也可先跳过不阻塞 or maven javadoc plugin add config to ignore error
 mvn clean install -Papache-release -DskipTests -Dmaven.javadoc.skip=true
+## maven 配置忽略 javadoc 错误:
+···     
+         <configuration>
+               <doclint>none</doclint>
+               <failOnError>false</failOnError>
+        </configuration>
+···
+
 
 # 2. 尝试推送到 apache (请确保当前在 release-xx 分支)
 mvn clean deploy -Papache-release -DskipTests -Dmaven.javadoc.skip=true
