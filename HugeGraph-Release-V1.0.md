@@ -341,7 +341,7 @@ PS: 如果项目不需要打二进制包, 则可考虑直接使用`git archive`�
 
 ```bash
 # 1. 签名
-# windows 可以单独计算签名, 或是使用 git-bash 环境或更推荐 WSL2 等类 linux 环境
+# windows 可以单独计算签名, 或是使用 git-bash 环境或更推荐 WSL2 等类 linux 环境，默认会用第一个 GPG key， 如果要制定，可以使用 --default-key xxx 选项
 for i in *.tar.gz; do echo $i; gpg --armor --output $i.asc --detach-sig $i ; done
 
 # 2. 生成校验文件
