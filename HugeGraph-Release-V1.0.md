@@ -1,4 +1,3 @@
-
 > 当一个项目进入 Apache 基金会孵化后, 最重要的第一个事就是玩转起社区的流程, 其中发布新版本 (发版) 是其中的重中之重, 单独记录一下
 
 <!-- more -->
@@ -9,15 +8,16 @@
 
 #### 1. 简要说明
 
-发版分为两个方面, 一般来说我们需要都覆盖,
+发版分为 3 个大方面, 一般来说我们需要都覆盖, 但是发版中 apache 要求最先保证的是(第一个)源码包:
 
-- 一个是 apache 基金会要求/关注的, 以代码包(source release)为核心 (**必要**)
-- 一个是用户常用/所需的, 二进制包(binary release)为代表 (可选)
+- (**必选**) 一个是 apache 基金会要求/关注的, 以代码包(source release)为核心 
+- (可选) 一个是用户常用/所需的, 二进制包(binary release)为代表
+- (可选) 方便用户使用而发布到**第三方**平台的发版: 例如 `maven/dockerhub` 等
 
-然后就是我们需要发布包到 maven 仓库供普通用户访问, 然后第一次发版的流程可能稍长一点, 为了简化我分成**两类**角色来说:
+另一方面, 对用户来说, 两个可选项反而是更常用/重要的地方, 所以第一次发版的整个流程可能比较长一点, 为了简化, 下面分成**两类**角色:
 
 1. 主打包/发版的同学 (参与全部流程)
-2. 其他参与同学 (主要参与配置 + 验证流程, 对应下方的 step1/2/4/5)
+2. 其他参与同学 (contributor: 主要参与配置 + 验证流程, 对应下方的 step1/2/4/5)
 
 #### 2. 整体流程
 
@@ -32,7 +32,7 @@
 
 后面我会以 `apache-hugegraph` 的多个项目模块(server/toolchain/commons)为例, 给大家记录下所需的流程. 下面不少配置都是**初次**配好后就可重复使用的, 所以前面看起来比较多实际并不会太麻烦, 不用担心 :)
 
-PS: 第一次发版由于涉及包名修改和不少配置初始化, 模块顺序是 **"commons –> toolchain –> server"** (目前处于 toolchain 开始的阶段)
+PS: 第一次发版由于涉及包名修改和不少配置初始化, 模块顺序是 **"commons –> toolchain –> server"** (目前处于 server 即将完结的阶段), 准备进入投票
 
 ## 0x01. 初始 GPG
 
@@ -337,7 +337,7 @@ PS: 如果项目不需要打二进制包, 则可考虑直接使用`git archive`�
 
 #### 8. 文件签名
 
-在打包完成后, 我们要对 "源码 + 二进制" 包的所有文件都进行挨个签名, 并且计算出它们的 `sha512` 摘要确保文件一致性, 这里使用脚本: (Unix 环境), 完整的打包自动打包 + 签名 + 验证脚本可参考项目中的 [apache-release.sh](https://github.com/apache/incubator-hugegraph-commons/blob/master/hugegraph-dist/scripts/apache-release.sh) 脚本 (第一次请务必手动执行) 以免出现问题
+在打包完成后, 我们要对 "源码 + 二进制" 包的所有文件都进行挨个签名, 并且计算出它们的 `sha512` 摘要确保文件一致性, 这里使用脚本: (Unix 环境), 完整的打包自动打包 + 签名 + 验证脚本可参考项目中的 [apache-release.sh](https://github.com/apache/incubator-hugegraph-commons/blob/master/hugegraph-dist/scripts/apache-release.sh) 脚本 (第一次请务必手动执行) 以免出现问题
 
 ```bash
 # 1. 签名
@@ -354,11 +354,11 @@ for i in *.tar.gz; do echo $i; gpg --verify $i.asc $i ; done
 for i in *.tar.gz; do echo $i; shasum -a 512 --check  $i.sha512; done
 ```
 
-## 0x03. 发布文件到  SVN
+## 0x03. 上传打包文件到  SVN
 
-> 再次说明, 这里无关乎原项目是否使用 svn 托管, 而是 apache 官方使用它维护/保存发布内容, 所以需要下载配置 (仅需要**发版 svn** 的同学需要看, 其他同学可跳过)
+> 再次说明, 这里无关乎原项目是否使用 svn 托管, 而是 apache 官方使用它维护/保存发版包内容, 所以需要下载配置 (仅需要**发版 svn** 的同学看, 其他同学可跳过)
 
-假设你本地已经配置好了 svn 环境后, 需要做以下的事项推送本地包到 apache 仓库里 (svn 本身设计你无需多了解), 完整的脚本同样可以参考项目内的 `apache-release.sh` 脚本的 step4 部分:
+假设你本地已经配置好了 svn 环境后, 需要做以下的事项推送本地包到 apache 仓库里 (svn 本身设计你无需多了解, 使用逻辑类似 git), 完整的脚本同样可以参考项目内的 `apache-release.sh` 脚本的 step4 部分:
 
 1. svn 切换到本地已有目录
 
@@ -388,7 +388,7 @@ for i in *.tar.gz; do echo $i; shasum -a 512 --check  $i.sha512; done
 
 首先需要检查 `source + binary` 包的文件完整性, 通过 `shasum` 进行校验, 确保和发布到 apache/github 上的 hash 值一致 (一般是 sha512), 这里同0x02的最后一步检验.
 
-#### 2. 检查 GPG 签名
+#### 2. 检查 gpg 签名
 
 这个就是为了确保发布的包是由**可信赖**的人上传的, 假设 tom 签名后上传, 其他人应该下载 A 的**公钥**然后进行**签名确认**, 相关命令:
 
@@ -401,7 +401,7 @@ gpg -edit-key tom
 
 # 2. 检查签名 (可用 0x03 章节的第 ⑧ 步的 for 循环脚本批量遍历)
 gpg --verify xx.asc xxx-source.tar.gz
-gpg --verify xx.asc xxx-binary.tar.gz
+gpg --verify xx.asc xxx-binary.tar.gz # 注: 我们目前没有 binary 后缀
 ```
 
 先确认了整体的完整性/一致性, 然后接下来确认具体的内容 (**关键**)
@@ -410,7 +410,7 @@ gpg --verify xx.asc xxx-binary.tar.gz
 
 这里分源码包 + 二进制包两个方面, 源码包更为严格, 挑核心的部分说 (完整的列表参考官方 [Wiki](https://cwiki.apache.org/confluence/display/INCUBATOR/Incubator+Release+Checklist), 比较长)
 
-首先我们需要从 apache 官方的 `release candidate` 地址下载包到本地 (地址应类似: `dist.apache.org/repos/dist/dev/hugegraph/1.0`)
+首先我们需要从 apache 官方的 `release-candidate` 地址下载包到本地 (地址: `dist.apache.org/repos/dist/dev/hugegraph/`)
 
 ##### A. 源码包
 
@@ -432,13 +432,19 @@ mvn clean test -Dcheckstyle.skip=false
 
 ##### B. 二进制包
 
-解压 `xxx-hugegraph-binary.tar.gz`后, 进行如下检查:
+解压 `xxx-hugegraph.tar.gz`后, 进行如下检查:
 
 1. 文件夹都带有 `incubating`
 2. 存在 `LICENSE` + `NOTICE` 文件并且内容正常
-3. 通过 gpg 确认每个文件的签名正常
+3. 通过 gpg 命令确认每个文件的签名正常
 
 **注:** 如果二进制包里面引入了第三方依赖, 则需要更新 LICENSE, 加入第三方依赖的 LICENSE; 若第三方依赖 LICENSE 是 Apache 2.0, 且对应的项目中包含了 NOTICE, 则还需要更新我们的 NOTICE 文件
+
+#### 4. 检查官网以及 github 等页面
+
+1. 确保官网至少满足 [apache website check](https://whimsy.apache.org/pods/project/hugegraph), 以及没有死链等
+2. 更新**下载链接**以及版本更新说明
+3. …..
 
 ## 0x05. 投票
 
@@ -453,19 +459,67 @@ TODO: 篇幅原因, 邮件模板后续补上, 暂参考社区即可
 
 ## 0x06. 正式发布
 
-下列流程中部分可略, 后序会调整更新
+下列流程中部分可略, 后序会调整更新:
 
-1. 将 [dev](https://dist.apache.org/repos/dist/dev/hugegraph) 目录下的发布包添加到 [release](https://dist.apache.org/repos/dist/release/hugegraph) 目录下，KEYS 有更新的，也需要同步更新
-2. 删除 [dev](https://dist.apache.org/repos/dist/dev/hugegraph) 目录下的发布包
-3.  (暂不需要) 删除 [release](https://dist.apache.org/repos/dist/release/hugegraph) 目录下上一个版本的发布包，这些包会被自动保存在 [这里](https://archive.apache.org/dist/incubator/hugegraph) 
-4. 发布 GitHub 上的多个仓库的 [release notes](https://github.com/apache/hugegraph/releases) (包括 server/toolchain/commons 等)
-5. (可选) 修改 GitHub 的 `README`，将版本号更新到最新发布的版本 
-6. 在官网下载[页面]()上添加最新版本的下载链接
-7. (可选) 合并 `${release-version}-release` 分支到主干分支, 然后删除相应的 release 分支( `git push origin --delete 2.7.0-release`)
-8. 发邮件到 `dev@hugegraph.apache.org` 和 `general@incubator.apache.org` 告知正式 release (邮件模版参考社区, 待补)
-9. 最后把 maven 仓库里处于 `staging` 状态的包点击 `release` 转换为正式发布 (此时任何人都可以直接下载访问)
+#### A. 正式发版
+
+1. (**重要**) 将 [dev](https://dist.apache.org/repos/dist/dev/hugegraph) 目录下的发布包移动到 [release](https://dist.apache.org/repos/dist/release/hugegraph) 目录下，KEYS 有更新的，也需要同步更新 (命令参考如下, 版本变量自行传入)
+
+   ```bash
+   # 从 dev 移动文件夹到 release (请注意避免冲突, 有冲突则先缺点好再删除+移动)
+   svn mv https://dist.apache.org/repos/dist/dev/incubator/hugegraph/${release_version} \
+     https://dist.apache.org/repos/dist/release/incubator/hugegraph/${release_version} \
+     -m "move packages for release ${release_version}" 
+   
+   # (可选) 1.1 如果 KEYS 不一致, 则需更新 release 的 KEYS
+   svn rm https://dist.apache.org/repos/dist/release/incubator/hugegraph/KEYS -m "delete KEYS" 
+   # (可选) 1.2 复制过去
+   svn cp https://dist.apache.org/repos/dist/dev/incubator/hugegraph/KEYS \
+     https://dist.apache.org/repos/dist/release/incubator/hugegraph/ \
+     -m "copy KEYS for release ${release_version}"
+   ```
+
+2.  (检查)确认 [dev](https://dist.apache.org/repos/dist/release/incubator/hugegraph) 的不存在旧版本的包, 以及 [release](https://dist.apache.org/repos/dist/release/hugegraph) 目录下上一个版本的发布包，这些包会被自动保存在 [这里](https://archive.apache.org/dist/incubator/hugegraph) 
+
+3. 将 GitHub 上的仓库的[pre-release notes](https://github.com/apache/hugegraph/releases) 改为正式版本 (包括 server/toolchain/commons)
+
+4. (可选) 修改 GitHub 的 `README`，将版本号更新到最新发布的版本, 以及增加说明/修复联系方式等
+
+5. (**重要**) 在官网下载[中英文页面]()上添加最新版本的二进制/源码包下载链接 (注意确认有效避免 404)
+
+6. (可选) 合并 `${release-version}-release` 分支到主干分支, 然后删除相应的 release 分支 (注意保留 `tag`)
+
+7. 最后把 maven 仓库里处于 `staging` 状态的包点击 `release` 转换为正式发布 (需要等待 24h 同步, 此后任何人都可以直接下载访问)
+
+#### B. 邮件告知 + 更新发版信息
+
+在发版流程走完, 确认 maven/download 等都可以正常下载使用后, 发一封通知邮件告诉大家**发版正式完成** (不用投票)
+
+发邮件到 `dev@hugegraph.apache.org` 和 `general@incubator.apache.org` 告知正式 release (邮件模版参考社区, 待补)
 
 
+
+下载原有 `clutch status` 信息, 并进行更新, 生效后可在[此处](https://incubator.apache.org/clutch/hugegraph.html)可查询
+
+```bash
+# 1. 下载记录状态变更の文件
+svn co https://svn.apache.org/repos/asf/incubator/public/trunk/content/projects/
+
+# 2. 修改编辑 (注意下面内容仅供参考, 请勿照搬)
+<section id="News">
+      <title>News</title>
+      <ul>
+        <li>2022-04-xx Project enters incubation.</li>
+        <li>2022-12-xx First Apache HugeGraph release v1.0.0</li>
+        <!--li>2023-01-xx New Committer: Imba Tom</li-->
+      </ul>
+</section>
+
+# 3. 提交 (之后去 incubator.apache.org/clutch/hugegraph.html 检查生效)
+svn commit -m "update release info for hugegraph ${release_version}"
+```
+
+至此, 所有流程走完, 一次完整的发版流程就告一段落, 后续如果发现发版内容有严重问题, 可参考打补丁流程.
 
 ---
 
@@ -476,4 +530,5 @@ TODO: 篇幅原因, 邮件模板后续补上, 暂参考社区即可
 3. [如何准备 Apache Release - Dubbo - CN](https://dubbo.apache.org/zh/blog/2018/09/02/%E5%A6%82%E4%BD%95%E5%87%86%E5%A4%87apache-release/)
 4. [Apache ServiceComb 发版指南 - CN](https://servicecomb.apache.org/cn/developers/release-guide/) 
 5. [如何发布 Apache Linkis - CN](https://linkis.incubator.apache.org/zh-CN/community/how-to-release/)
-6. 更新 ing….
+6. [发版流程 Apache Doris - CN](https://doris.apache.org/zh-CN/community/release-and-verify/release-prepare)
+7. 更新 ing….
