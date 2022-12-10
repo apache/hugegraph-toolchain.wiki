@@ -162,10 +162,10 @@ Password: # 这里填写你要加密的明文
     <profile>
       <id>apache-release</id>
       <properties>
-        <gpg.useagent>false</gpg.useagent>
+        <!-- Your GPG Keyname here, use "gpg --list-secret-keys --keyid-format LONG" to get keyID -->
+        <gpg.keyname><!-- your gpg KEYID--> </gpg.keyname>
+        <gpg.useagent>true</gpg.useagent>
         <gpg.passphrase><!-- GPG password (Optional) --></gpg.passphrase>
-        <gpg.keyname><!-- If you have many GPG key, default key is the first key,  you can add this config to assign spec key for your maven gpg plugin (Optional) --></gpg.keyname>
-        <test>false</test>
       </properties>
     </profile>
   </profiles>
