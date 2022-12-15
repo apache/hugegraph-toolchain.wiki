@@ -238,17 +238,16 @@ mvn clean install -Papache-release -DskipTests
 
 # 如果 doc 插件有报错, 也可先跳过不阻塞 or maven javadoc plugin add config to ignore error
 mvn clean install -Papache-release -DskipTests -Dmaven.javadoc.skip=true
-## maven 配置忽略 javadoc 错误:  
-
-        <configuration>
-            <doclint>none</doclint>
-            <failOnError>false</failOnError>
-        </configuration>
-
+## maven java-doc插件配置忽略错误: (推荐)
+<configuration>
+    <doclint>none</doclint>
+    <failOnError>false</failOnError>
+</configuration>
 
 
-# 2. 尝试推送到 apache (请确保当前在 release-xx 分支)
-mvn clean deploy -Papache-release -DskipTests -Dmaven.javadoc.skip=true
+
+# 2. 尝试推送到 apache (请确保当前在 release-xx 分支), 注意此时不可跳过生成 doc
+mvn clean deploy -Papache-release -DskipTests
 ```
 
 可能遇到的报错如下
