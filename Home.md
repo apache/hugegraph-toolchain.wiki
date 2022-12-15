@@ -2,6 +2,8 @@
 
 现在主要是说清楚[HugeGraph 发版流程](https://github.com/apache/incubator-hugegraph-toolchain/wiki/HugeGraph-Release-V1.0), 以及参与进来的不同角色的同学能做的事, 分工一下 (发版进度管理见 [project](https://github.com/orgs/apache/projects/115))
 
+当前处于投票阶段, 详情见[投票](https://github.com/apache/incubator-hugegraph-toolchain/wiki/%E5%8F%91%E7%89%88%E6%8A%95%E7%A5%A8%E7%9B%B8%E5%85%B3)相关适宜
+
 ## 0x00. 社区 Contributor
 
 首先, 如果是一位普通 contributor, 此时您没有仓库的管理权限以及 Apache ID, 所以涉及需要新版本**编译/打包/推送**等事项, 可以先略过跳过, 主要可以参与的事项例如以下:
