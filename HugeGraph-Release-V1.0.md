@@ -124,7 +124,7 @@ Project 选择 `Incubator`, 然后描述里主要就填写前三个参数,  SVN 
 # 1. 先要生成一个主密码管理其他密码 (建议简单点+记下免得忘了)
 mvn --encrypt-master-password # 输入密码后生成一个加密串
 
-# 2. 创建/编辑新的 sec 文件, 把刚才的加密串填入 (带大括号)
+# 2. 创建/编辑新的 sec 文件(e.g: `~/.m2/settings-security.xml`), 把刚才的加密串填入 (带大括号)
 <settingsSecurity>
   <master>{avLSrXK6psMH03UPFtyGF0ZTWY9C3EEKEstfQvJho5Q=}</master>
 </settingsSecurity>
