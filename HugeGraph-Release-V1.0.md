@@ -146,14 +146,14 @@ Password: # 这里填写你要加密的明文
     <server>
       <id>apache.snapshots.https</id>
       <username> <!-- apache username --> </username>
-      <password> <!-- apache encrypt passwd --> </password>
+      <password> <!-- apache encrypt passwd 在CI中配置不可加密后的密码，直接用apache账户密码即可--> </password>
     </server>
 
     <!-- Release address -->
     <server>
       <id>apache.releases.https</id>
       <username> <!-- apache username --> </username>
-      <password> <!-- apache encrypt passwd --> </password>
+      <password> <!-- apache encrypt passwd 在CI中配置不可加密后的密码，直接用apache账户密码即可--> </password>
     </server>
   </servers>
 
