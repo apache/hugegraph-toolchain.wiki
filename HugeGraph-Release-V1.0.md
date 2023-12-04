@@ -137,7 +137,8 @@ Password: # 这里填写你要加密的明文
 
 **注:** 简单尝试可以看到 mvn 的加密相同字符串并不会输出同样的密文, 推测安全性也还可以.
 
-然后编辑本地的 maven 配置文件 (e.g: `~/.m2/settings.xml`), 如果上面的 gpg 中私钥加了密码, 配置中就需要单独再加一个它的配置 (参考文档)
+然后编辑本地的 maven 配置文件 (e.g: `~/.m2/settings.xml`), 如果上面的 gpg 中私钥加了密码, 配置中就需要单独再加一个它的配置 (参考文档)。
+如果 apache 账户密码做了加密处理，则 password 填加密后的密码，如果没有则直接填 apache 账户密码（若在 CI 中，则直接填 apache 账户密码）。
 
 ```xml
 <!-- 建议使用默认的模板修改, 找到 servers 选项, 填写下面两个 -->
@@ -146,14 +147,14 @@ Password: # 这里填写你要加密的明文
     <server>
       <id>apache.snapshots.https</id>
       <username> <!-- apache username --> </username>
-      <password> <!-- apache encrypt passwd 在CI中配置不可加密后的密码，直接用apache账户密码即可--> </password>
+      <password> <!-- apache encrypt passwd --> </password>
     </server>
 
     <!-- Release address -->
     <server>
       <id>apache.releases.https</id>
       <username> <!-- apache username --> </username>
-      <password> <!-- apache encrypt passwd 在CI中配置不可加密后的密码，直接用apache账户密码即可--> </password>
+      <password> <!-- apache encrypt passwd --> </password>
     </server>
   </servers>
 
