@@ -276,7 +276,7 @@ A: 首先如果是出现 `401: Unauthorized`  多半是你 `settings.xml` 的配
 初次发版的时候有依赖关系, 然后涉及改名等问题, 所以需要用到临时的 maven 仓库包, 这个时候需要单独配置一下 maven 配置就可访问到了
 
 ```xml
-<!-- 本地的 settings.xml -->
+<!-- 本地的 settings.xml, 最新版已经内置于每个项目的 pom.xml 里, 使用 -P profileID 即可启用, 无需再单独添加 -->
 <profiles>
   <profile>
     <id>staged-releases</id>
@@ -286,12 +286,6 @@ A: 首先如果是出现 `401: Unauthorized`  多半是你 `settings.xml` 的配
         <url>https://repository.apache.org/content/groups/staging/</url>
       </repository>
     </repositories>
-    <pluginRepositories>
-      <pluginRepository>
-        <id>staged-releases</id>
-        <url>https://repository.apache.org/content/groups/staging/</url>
-      </pluginRepository>
-    </pluginRepositories>
   </profile>
 </profiles>
 ```
