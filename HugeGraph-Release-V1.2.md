@@ -186,21 +186,25 @@ Password: # 这里填写你要加密的明文
 
 然后官方告诉你继承它的作用是帮你默认配置了发布地址, 所以如果原 pom 里有 `distributionManagement` 配置项, 则需要移除, 这里 `hugegraph-commons` 没有, 但是有一个`scm`的配置, 不清楚是否需要移除 (暂时没动)
 
+---
+
+> **注:** 从这里开始, 就进入了正式的发版准备, 前面的部分可以视为 before release 章节之后拆分出去
+
 #### 2.2 新增 release 分支发版
 
-为了规范和方便后序打 tag, 我们在代码 PR 都合并完成后, 应该基于 master 分支 checkout 一个 `release-1.0.0` 这样的分支
+为了规范和方便后序打 tag, 我们在代码 PR 都合并完成后, 应该基于 master 分支 checkout 一个 `release-1.x.x` 这样的分支,
+GitHub UI 界面可以直接在`branch` 输入创建基于 master 的分支, 也可以选择命令行方式:
 
 ```bash
 # 0. 完成发版代码准备后, 从 master 切到一个新的发版分支, 然后后序操作都在发版分支进行. 最后也方便归档保存
-git checkout -b release-1.0.0 # tag 可以在 github 上打
+git checkout -b release-1.x.x # tag 可以在 GitHub 上打
 ```
 
 在上面进行发版和相关操作. 后面的 pom 修改/版本检查可以都放这个分支操作, 最后合入到 master 中.
 
 <img src="http://img.tingtattoo.cn/mac/image-20221102164340406.png" alt="image-20221102164340406" style="zoom:50%;" />
 
-发布后确认是 `pre-release` 状态, 进入下一步修改版本等操作.
-
+发布后确认是 `pre-release` 状态, 进入下一步修改版本等操作. (注意 GitHub 可能会发送邮件广播, 慎重操作)
 
 
 #### 2.3 通用 pom 修改
