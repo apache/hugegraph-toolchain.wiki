@@ -100,8 +100,8 @@ svn add KEYS
 # 2.1 检查一下是否正确, 再上传 (首次会交互的输入user信息)
 svn ci -m "add gpg public key for xxx" # xxx 对应你的 ApacheId
 
-# 上传完后查看一下远端文件
-# curl https://dist.apache.org/repos/dist/dev/incubator/hugegraph/KEYS 
+# 上传完后查看一下远端文件(不用传dev，系统会自动到 https://downloads.apache.org/incubator/hugegraph/KEYS )
+# curl https://dist.apache.org/repos/dist/release/incubator/hugegraph/KEYS 
 ```
 
 #### 3. 提交 JIRA 工单配置 Maven/SVN 权限
