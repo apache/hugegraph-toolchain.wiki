@@ -1,1 +1,1 @@
-Copyright © 2022 The Apache Software Foundation.
+Documentation license [here](https://github.com/apache/hugegraph/blob/master/LICENSE).
